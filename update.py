@@ -33,7 +33,7 @@ API = "https://apis.justwatch.com/graphql"
 IMG = "https://images.justwatch.com"
 
 CONTENT = """
-  title originalTitle originalReleaseYear runtime fullPath shortDescription posterUrl
+  title originalTitle originalReleaseYear originalReleaseDate runtime fullPath shortDescription posterUrl
   backdrops { backdropUrl }
   genres { shortName }
   externalIds { imdbId tmdbId }
@@ -51,7 +51,7 @@ query NewTitles($c: Country!, $d: Date!, $f: TitleFilter, $after: String) {
         id objectType
         ... on MovieOrShow { content(country: $c, language: "%(lang)s") { %(content)s } }
         ... on Season {
-          content(country: $c, language: "%(lang)s") { title seasonNumber posterUrl }
+          content(country: $c, language: "%(lang)s") { title seasonNumber posterUrl originalReleaseYear originalReleaseDate }
           show { id objectType content(country: $c, language: "%(lang)s") { %(content)s } }
         }
       }
@@ -99,11 +99,17 @@ def build_item(edge, date):
         key = show.get("id") or node["id"]
         kind, season_no = "tv", season.get("seasonNumber")
         poster = season.get("posterUrl") or c.get("posterUrl")
+        # Erscheinungsdatum: ab Staffel 2 der Staffelstart, sonst der Serienstart
+        if season_no and season_no > 1:
+            released = season.get("originalReleaseDate") or season.get("originalReleaseYear")
+        else:
+            released = c.get("originalReleaseDate") or season.get("originalReleaseDate") or c.get("originalReleaseYear")
     else:
         c = node.get("content") or {}
         key = node["id"]
         kind, season_no = ("movie" if otype == "MOVIE" else "tv"), None
         poster = c.get("posterUrl")
+        released = c.get("originalReleaseDate") or c.get("originalReleaseYear")
     if not c.get("title"):
         return None
     sc = c.get("scoring") or {}
@@ -116,6 +122,7 @@ def build_item(edge, date):
         "original": c.get("originalTitle"),
         "year": c.get("originalReleaseYear"),
         "season": season_no,
+        "released": str(released) if released else None,  # JJJJ-MM-TT (oder nur JJJJ)
         "date": date,
         "runtime": c.get("runtime"),
         "overview": c.get("shortDescription") or "",
