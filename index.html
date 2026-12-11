@@ -6,6 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Streaming CH">
 <meta name="theme-color" content="#1f0a10">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Streaming Schweiz</title>
 <style>
   :root {
@@ -418,7 +421,16 @@ function filtered() {
 function sorter(a, b) {
   if (view.sort === "rating") return ratingScore(b) - ratingScore(a) || b.date.localeCompare(a.date);
   if (view.sort === "title") return a.title.localeCompare(b.title, "de");
-  return b.date.localeCompare(a.date) || ratingScore(b) - ratingScore(a);
+  // „Neueste zuerst“: nach Erscheinungsdatum (Film), Serienstart bzw. Staffelstart ab Staffel 2 – nicht Datum der Aufschaltung
+  return releasedOf(b).localeCompare(releasedOf(a)) || b.date.localeCompare(a.date) || ratingScore(b) - ratingScore(a);
+}
+function releasedOf(it) { return String(it.released || it.year || ""); }
+function releasedText(it) {
+  const r = it.released;
+  if (!r) return it.year ? String(it.year) : "";
+  const when = r.length === 10 ? new Date(r + "T12:00:00").toLocaleDateString("de-CH") : r;
+  if (it.type === "movie") return "erschienen " + when;
+  return (it.season > 1 ? `Start Staffel ${it.season} ` : "Serienstart ") + when;
 }
 
 function setRange() {
@@ -478,7 +490,7 @@ function cardHtml(it) {
 function openDetail(it) {
   const dlg = $("#detailDlg");
   const meta = [
-    label(it), "neu " + fmtDay(it.date), it.year,
+    label(it), "auf der Plattform seit " + fmtDay(it.date), releasedText(it),
     it.runtime ? it.runtime + " Min." : "",
   ].filter(Boolean).map(esc).join(" · ");
   const hero = it.backdrop || it.poster;
