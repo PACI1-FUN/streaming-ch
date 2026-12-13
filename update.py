@@ -38,7 +38,7 @@ CONTENT = """
   genres { shortName }
   externalIds { imdbId tmdbId }
   clips { externalId provider }
-  scoring { imdbScore imdbVotes tmdbScore tomatoMeter }
+  scoring { imdbScore imdbVotes tmdbScore tomatoMeter tmdbPopularity }
 """
 
 QUERY = """
@@ -134,6 +134,7 @@ def build_item(edge, date):
         "imdbVotes": sc.get("imdbVotes"),
         "tmdb": sc.get("tmdbScore"),
         "rt": sc.get("tomatoMeter"),
+        "pop": sc.get("tmdbPopularity"),  # TMDB-Beliebtheit (für „Beliebteste“)
         "trailer": trailer,
         "watch": offer.get("standardWebURL"),
         "jw": ("https://www.justwatch.com" + c["fullPath"]) if c.get("fullPath") else None,

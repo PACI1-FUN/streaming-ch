@@ -42,6 +42,9 @@
   .logo { width: 34px; height: 34px; border-radius: 8px; background: var(--accent); position: relative; flex: none; cursor: pointer; border: 0; }
   .logo::before, .logo::after { content: ""; position: absolute; background: #fff; left: 50%; top: 50%; transform: translate(-50%,-50%); }
   .logo::before { width: 20px; height: 6px; } .logo::after { width: 6px; height: 20px; }
+  .helpbtn { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel);
+    display: grid; place-items: center; text-decoration: none; font-weight: 800; font-size: 15px; color: #ffc9d3; }
+  .helpbtn:hover { border-color: var(--accent-hi); background: var(--accent-soft); }
   .brand h1 { margin: 0; font-size: 21px; letter-spacing: -.02em; }
   .brand .sub { color: var(--muted); font-size: 13px; }
   .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-left: auto; }
@@ -190,6 +193,7 @@
         <h1>Streaming Schweiz</h1>
         <div class="sub" id="range">Neu in den letzten 7 Tagen</div>
       </div>
+      <a class="helpbtn" href="hilfe.html" title="Hilfe / Bedienung" aria-label="Hilfe">?</a>
     </div>
     <div class="controls" id="controls" hidden>
       <div class="seg" id="typeSeg">
@@ -200,6 +204,7 @@
       <select class="icon-btn" id="sortSel" title="Sortierung">
         <option value="date">Neueste zuerst</option>
         <option value="rating">Beste Bewertung</option>
+        <option value="pop">Beliebteste</option>
         <option value="title">A–Z</option>
       </select>
       <input class="search" id="search" type="search" placeholder="Suchen…">
@@ -450,6 +455,7 @@ function filtered() {
 }
 function sorter(a, b) {
   if (view.sort === "rating") return ratingScore(b) - ratingScore(a) || b.date.localeCompare(a.date);
+  if (view.sort === "pop") return (b.pop || 0) - (a.pop || 0) || ratingScore(b) - ratingScore(a);
   if (view.sort === "title") return a.title.localeCompare(b.title, "de");
   // „Neueste zuerst“: nach Erscheinungsdatum (Film), Serienstart bzw. Staffelstart ab Staffel 2 – nicht Datum der Aufschaltung
   return releasedOf(b).localeCompare(releasedOf(a)) || b.date.localeCompare(a.date) || ratingScore(b) - ratingScore(a);
